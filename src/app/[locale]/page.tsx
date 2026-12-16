@@ -32,7 +32,7 @@ import { CtaSection } from "@/components/cta-section";
 import { TrustedBySection } from "@/components/trusted-by-section";
 import { PostCard } from "@/components/posts/post-card";
 import { getAllPosts } from "@/lib/posts";
-import { redis } from "@/lib/redis";
+import { isRedisConfigured, redis } from "@/lib/redis";
 
 function formatRelativeTime(timestamp: number): string {
   const seconds = Math.floor((Date.now() - timestamp) / 1000);
@@ -81,12 +81,14 @@ export default async function Home({
 
   let totalTriggers = 0;
   let lastTriggerAt: number | null = null;
-  try {
-    [totalTriggers, lastTriggerAt] = await Promise.all([
-      redis.get<number>("total_triggers").then((v) => v ?? 0),
-      redis.get<number>("last_trigger_at"),
-    ]);
-  } catch {}
+  if (isRedisConfigured) {
+    try {
+      [totalTriggers, lastTriggerAt] = await Promise.all([
+        redis.get<number>("total_triggers").then((v) => v ?? 0),
+        redis.get<number>("last_trigger_at"),
+      ]);
+    } catch {}
+  }
   const displayCount = Math.floor(totalTriggers / 100) * 100;
 
   return (
